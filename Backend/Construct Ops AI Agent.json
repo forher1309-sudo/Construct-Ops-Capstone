@@ -1,0 +1,367 @@
+{
+  "name": "Construct Ops AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aeb44cd5-fe8f-4148-a1db-ec5ca12eb218",
+              "name": "DPR ID",
+              "value": "={{ $json['DPR ID'] }}",
+              "type": "string"
+            },
+            {
+              "id": "05db647d-6551-4eed-8c35-d9273d73c0c8",
+              "name": "Activity",
+              "value": "={{ $json.Activity }}",
+              "type": "string"
+            },
+            {
+              "id": "3bbece85-33ff-4fc9-816c-03d564133322",
+              "name": "Work Done Today",
+              "value": "={{ $json['Work Done Today'] }}",
+              "type": "number"
+            },
+            {
+              "id": "7529bfcb-b983-494e-a619-a309d1062366",
+              "name": "Project Name",
+              "value": "={{ $json['Project Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "236120a0-e1ab-4a8d-a226-ab212c95a928",
+              "name": "Remarks",
+              "value": "={{ $json.Remarks }}",
+              "type": "string"
+            },
+            {
+              "id": "fdbf3036-f91b-4ca6-8b33-579519a2ff82",
+              "name": "Date",
+              "value": "={{ $json.Date }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        352,
+        1248
+      ],
+      "id": "dc47b55f-c8f7-47c7-a384-4d5a9323d92b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Construct Ops AI (Capstone)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_GID",
+          "mode": "list",
+          "cachedResultName": "Activity List",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit#gid=YOUR_SHEET_GID"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Activity",
+              "lookupValue": "={{ $json.Activity }}"
+            },
+            {
+              "lookupColumn": "Project Name",
+              "lookupValue": "={{ $json['Project Name'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        576,
+        1248
+      ],
+      "id": "bae8c64a-436b-4add-a88c-c18cfcbce62f",
+      "name": "Get row(s) in sheet",
+        "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE_SHEETS_OAUTH2_API_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const sheetItems = $input.all();\nconst dprItems = $('Edit Fields').all();\n\nreturn sheetItems.map(item => {\n  const planned = Number(item.json[\"Planned Qty\"] || 0);\n  const executed = Number(item.json[\"Total Completed \"] || 0); // note the trailing space!\n  const activityName = item.json[\"Activity\"];\n\n  // Match DPR entry by Activity name\n  const matchedDPR = dprItems.find(d => d.json[\"Activity\"] === activityName);\n  const newQty = Number(matchedDPR?.json[\"Work Done Today\"] || 0);\n\n  const updatedExecuted = executed + newQty;\n  const balance = planned - updatedExecuted;\n\n  let status = \"Not Started\";\n  if (updatedExecuted > 0 && balance > 0) {\n    status = \"In Progress\";\n  }\n  if (balance <= 0) {\n    status = \"Completed\";\n  }\n\n  return {\n    json: {\n      row_number: item.json[\"row_number\"],\n      activityID: item.json[\"Activity ID\"],\n      activity: activityName,\n      dprID: matchedDPR?.json[\"DPR ID\"] || null,\n      plannedQty: planned,\n      previousExecuted: executed,\n      newQty: newQty,\n      updatedExecuted: updatedExecuted,\n      balance: balance,\n      status: status\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        1248
+      ],
+      "id": "3b4d6447-ffd8-4cf2-95c9-9797233ba3c1",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Construct Ops AI (Capstone)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1406349073,
+          "mode": "list",
+          "cachedResultName": "Activity List",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit#gid=YOUR_SHEET_GID"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Total Completed ": "={{ $json.updatedExecuted }}",
+            "Status": "={{ $json.status }}",
+            "Activity ID": "={{ $('Get row(s) in sheet').item.json['Activity ID'] }}"
+          },
+          "matchingColumns": [
+            "Activity ID"
+          ],
+          "schema": [
+            {
+              "id": "Project Name",
+              "displayName": "Project Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Activity ID",
+              "displayName": "Activity ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Activity",
+              "displayName": "Activity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Unit",
+              "displayName": "Unit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Planned Qty",
+              "displayName": "Planned Qty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Weight %",
+              "displayName": "Weight %",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total Completed ",
+              "displayName": "Total Completed ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Progress",
+              "displayName": "Progress",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Remark",
+              "displayName": "Remark",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        1248
+      ],
+      "id": "a0ef18a2-efbe-419a-af99-a46df3eb62e4",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MsfCv50BKz41OjRP",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Construct Ops AI (Capstone)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 254283166,
+          "mode": "list",
+          "cachedResultName": "DPR List",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit#gid=YOUR_SHEET_GID"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        64,
+        1248
+      ],
+      "id": "c9224381-143e-4f66-a7a4-5463f868eaec",
+      "name": "Google Sheets Trigger1",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "DnOwnnc2nfpSgbfA",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "cda1bf7f-c2a5-4e4f-b533-8c263ecd5f79",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5f3b35c4495fb615147a5f8cef8b4f9f3a3b2375dca88c075827c783c1ca4abc"
+  },
+  "id": "gKrHUr4eYzoJ9nFS",
+  "tags": []
+}

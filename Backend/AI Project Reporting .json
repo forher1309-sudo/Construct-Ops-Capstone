@@ -1,0 +1,232 @@
+{
+  "name": "AI Project Reporting",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+  "path": "=YOUR_WEBHOOK_ID",
+        "responseMode": "responseNode",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "GET, POST, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, ngrok-skip-browser-warning"
+              },
+              {
+                "name": "Access-Control-Allow-Credentials ",
+                "value": "true"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -336,
+        0
+      ],
+      "id": "542042db-9c74-4186-b1c9-282bb204b080",
+      "name": "Webhook",
+      "webhookId": "3ca2e272-9f09-428c-8b53-fc6cdf4943e4"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "GET, POST, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, ngrok-skip-browser-warning"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1232,
+        0
+      ],
+      "id": "e4277428-683b-4fca-b034-00fa102f1374",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert construction project analyst. Analyze the following project data and generate a detailed report in valid JSON format only. Do not include any text outside the JSON.\n\nProject: {{$json.projectName}}\nPeriod: {{$json.startDate}} to {{$json.endDate}}\nReport Type: {{$json.reportType}}\n\n=== DPR DATA ===\n{{JSON.stringify($json.dprData)}}\n\n=== ACTIVITIES ===\n{{JSON.stringify($json.activities)}}\n\n=== MATERIAL INWARD ===\n{{JSON.stringify($json.inward)}}\n\n=== MATERIAL OUTWARD ===\n{{JSON.stringify($json.outward)}}\n\nReturn ONLY this JSON structure, nothing else:\n\n{\n  \"executiveSummary\": \"Write 2-3 paragraphs overview.\\n\\nKey Highlights:\\n• Highlight 1\\n• Highlight 2\\n• Highlight 3\",\n\n  \"workCompleted\": \"Brief intro paragraph.\\n\\nCompleted Items:\\n• Activity name — X units done (unit)\\n• Activity name — X units done (unit)\",\n\n  \"pendingActivities\": \"Brief intro paragraph.\\n\\nPending Items:\\n• Activity — X% remaining, Status\\n• Activity — X% remaining, Status\",\n\n  \"delays\": \"Brief intro paragraph.\\n\\nDelay Details:\\n• Activity — X days delayed (Planned: date, Actual: date)\\n• Reason if known\",\n\n  \"materialAnalysis\": \"Brief intro paragraph.\\n\\nInward (Received):\\n• Material — Quantity unit\\n\\nOutward (Consumed):\\n• Material — Quantity unit\\n\\nBalance:\\n• Material — Quantity remaining\",\n\n  \"financialSummary\": \"Brief intro paragraph.\\n\\nBreakdown:\\n• Activity — Qty × Rate = Amount\\n• Total Earned Value: ₹X\",\n\n  \"risks\": \"Brief intro paragraph.\\n\\nIdentified Risks:\\n• Risk 1 — Impact: High/Medium/Low\\n• Risk 2 — Impact: High/Medium/Low\",\n\n  \"recommendedActions\": \"Brief intro paragraph.\\n\\nAction Items:\\n• Action 1\\n• Action 2\\n• Action 3\\n• Action 4\\n• Action 5\",\n\n  \"completionForecast\": \"Brief intro paragraph.\\n\\nForecast:\\n• Current Progress: X%\\n• Daily Rate: X units/day\\n• Estimated Completion: DD-MM-YYYY\\n• Days Remaining: X days\",\n\n  \"healthScore\": 75\n}\n\nRules:\n- Use \\n for line breaks and \\n\\n for paragraph breaks\n- Use • for bullet points\n- healthScore must be a number 0-100\n- Return ONLY the JSON, no markdown, no explanation",
+        "options": {
+          "systemMessage": ""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        608,
+        0
+      ],
+      "id": "287d4ce8-bbb4-4f88-b1dd-78af9e91748c",
+      "name": "AI Agent",
+      "notes": "You are an expert construction project analyst for ConstructOps, \na construction management platform.\n\nYou will receive Daily Progress Report (DPR) data from Google Sheets \nfor a specific project and date range.\n\nAnalyze the data and generate a comprehensive project report.\n\nReturn ONLY a valid JSON object with NO extra text, NO markdown, \nNO backticks. Just raw JSON like this:\n\n{\n  \"executiveSummary\": \"2-3 sentence overview of overall project progress\",\n  \n  \"healthScore\": 85,\n  \n  \"riskLevel\": \"Low\",\n  \n  \"keyFindings\": [\n    \"Finding 1 based on actual data\",\n    \"Finding 2 based on actual data\",\n    \"Finding 3 based on actual data\"\n  ],\n  \n  \"workSummary\": {\n    \"totalActivities\": 0,\n    \"totalManpower\": 0,\n    \"activitiesCompleted\": [\"list of activities done\"],\n    \"totalWorkDone\": \"summary of quantities\"\n  },\n  \n  \"manpowerAnalysis\": \"Analysis of manpower utilization across dates\",\n  \n  \"progressByDate\": [\n    {\n      \"date\": \"2026-05-14\",\n      \"activities\": [\"activity1\", \"activity2\"],\n      \"manpower\": 10,\n      \"remarks\": \"summary\"\n    }\n  ],\n  \n  \"recommendations\": [\n    \"Recommendation 1\",\n    \"Recommendation 2\",\n    \"Recommendation 3\"\n  ],\n  \n  \"conclusion\": \"One paragraph final conclusion\"\n}\n\nBase everything strictly on the DPR data provided. \nUse actual numbers from the data for healthScore, manpower counts, \nand activity lists. Do not make up data."
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        560,
+        240
+      ],
+      "id": "40de85a5-4a15-4512-b330-10a8bedabb56",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "FIfwcEQ2czjefS9g",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body;\nconst body = typeof raw === 'string' ? JSON.parse(raw) : raw;\n\nreturn {\n  projectId: body.projectId,\n  projectName: body.projectName,\n  reportType: body.reportType,\n  startDate: body.startDate,\n  endDate: body.endDate,\n  dprs: body.dprs,\n  activities: body.activities,\n  inward: body.inward,\n  outward: body.outward,\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        0
+      ],
+      "id": "90f538a9-e8b5-44d8-9906-883fe1105d22",
+      "name": "Drafting Data From Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Drafting Data From Webhook').first().json;\n\nreturn [\n  {\n    json: {\n      projectName: body.projectName,\n      startDate: body.startDate,\n      endDate: body.endDate,\n      reportType: body.reportType,\n      dprData: body.dprs,\n      activities: body.activities,\n      inward: body.inward,\n      outward: body.outward,\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        0
+      ],
+      "id": "a8bcad6d-f173-403d-bdce-34c65e17d643",
+      "name": "Complining Data For Agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.output;\n\nlet parsed = {};\n\ntry {\n  parsed = JSON.parse(raw);\n} catch (e) {\n  parsed = {\n    summary: raw\n  };\n}\n\nreturn [\n  {\n    json: parsed\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        0
+      ],
+      "id": "f7b9be46-39a8-41ca-ae22-ef68116110f1",
+      "name": "Complining Data for Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Drafting Data From Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Complining Data for Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drafting Data From Webhook": {
+      "main": [
+        [
+          {
+            "node": "Complining Data For Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Complining Data For Agent": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Complining Data for Webhook": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "d4710ddc-0584-4976-8493-d93632786256",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5f3b35c4495fb615147a5f8cef8b4f9f3a3b2375dca88c075827c783c1ca4abc"
+  },
+  "id": "bBpTJnrdGMsfx2RD",
+  "tags": []
+}
