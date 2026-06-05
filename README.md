@@ -130,9 +130,9 @@ Add GIF demo(s) in `/docs/gifs/demo.gif` (placeholder):
 
 Project explainer images (root of repo):
 
-![Project Explainery Image 1](Project Explainery Image 1.png)
+![Project Explainery Image 1](project-explainery-image-1.png)
 
-![Project Explainery image 2](Project Explainery image 2.png)
+![Project Explainery image 2](project-explainery-image-2.png)
 
 ## 11) Future Roadmap
 
