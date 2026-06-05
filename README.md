@@ -154,8 +154,3 @@ This project is released under the MIT License. See `LICENSE`.
 
 ---
 
-If you want, I can:
-- add actual architecture PNG/SVG and GIF files into `/docs` and reference them, or
-- commit and push the README to your repository and create a small `docs/` folder with placeholders.
-
-Would you like me to commit this `README.md` and optionally add a `docs/` folder with architecture diagram and GIF placeholders?
